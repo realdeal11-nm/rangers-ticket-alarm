@@ -28,7 +28,7 @@ def classify(html):
     cards.sort(key=len)
     for s in cards:
         if 'sold out' in s: return 'sold_out'
-        if re.search(r'\b(buy tickets|book now|buy now|select tickets|tickets available)\b',s): return 'possible_availability'
+        if re.search(r'\badd to basket\b',s): return 'possible_availability'
     return 'unknown'
 def main():
     if datetime.datetime.now(datetime.timezone.utc)>=datetime.datetime(2027,1,3,12,tzinfo=datetime.timezone.utc):
@@ -40,6 +40,6 @@ def main():
     if state=='possible_availability':
         topic=os.environ.get('NTFY_TOPIC','').strip()
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',topic): sys.exit('Configure NTFY_TOPIC secret')
-        req=urllib.request.Request('https://ntfy.sh/'+topic,data=b'Rangers v Celtic: ticket button may be available. Check now.',headers={'Title':'Rangers ticket alert','Priority':'5','Click':URL},method='POST')
+        req=urllib.request.Request('https://ntfy.sh/'+topic,data=b'Rangers v Celtic: Add to basket detected. Check now.',headers={'Title':'Rangers ticket alert','Priority':'5','Click':URL},method='POST')
         with urllib.request.urlopen(req,timeout=15) as r: print('Alert accepted:',r.status)
 if __name__=='__main__': main()
