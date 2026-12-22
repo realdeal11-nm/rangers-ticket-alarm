@@ -1,9 +1,11 @@
 name: Rangers ticket monitor
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '3/5 * 22-31 12 *'
-    - cron: '3/5 * 1-3 1 *'
+    - cron: '3-58/5 * 22-31 12 *'
+    - cron: '3-58/5 * 1-3 1 *'
 permissions:
   contents: read
 concurrency:
@@ -11,11 +13,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.schedule != '' && github.run_number > 0) }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4
+      - name: Verify notification configuration
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo 'Missing NTFY_TOPIC'; exit 1; fi
+          echo 'Notification topic configured'
       - name: Check fixture
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
